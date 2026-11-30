@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cocote FM (fan app no oficial)</title>
+<meta name="description" content="Radio de fans de reggaetón, dembow, bachata y merengue con locutores virtuales. Música vía Spotify.">
+<meta name="theme-color" content="#100c1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cocote FM">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#100c1a; --bg2:#19132a; --card:#211a36; --line:#2f2650;
+  --ora:#ff7a1a; --yel:#ffd23f; --tur:#1fd1c1; --pink:#ff4f8b;
+  --txt:#f6f1ff; --mut:#a99cc9;
+  --r:18px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color:var(--txt); background:var(--bg);
+  background-image:
+    radial-gradient(1200px 600px at 110% -10%, rgba(255,122,26,.22), transparent 60%),
+    radial-gradient(900px 500px at -20% 110%, rgba(31,209,193,.18), transparent 60%);
+  background-attachment:fixed;
+  min-height:100%; -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- layout ---------- */
+.app{max-width:1180px;margin:0 auto;padding:14px 14px calc(24px + var(--safe-b));display:grid;gap:16px}
+@media(min-width:900px){
+  .app{grid-template-columns:minmax(0,1fr) 380px;align-items:start;padding:24px}
+  header{grid-column:1/-1}
+  .side{position:sticky;top:24px;max-height:calc(100vh - 48px)}
+  footer{grid-column:1/-1}
+}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:13px;flex:none;box-shadow:0 6px 20px rgba(255,122,26,.35)}
+.brand h1{font-family:'Bungee',sans-serif;font-weight:400;font-size:clamp(22px,5vw,30px);letter-spacing:.5px;line-height:1;
+  background:linear-gradient(90deg,var(--yel),var(--ora) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.live{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:800;font-size:12px;letter-spacing:1px;
+  padding:6px 10px;border-radius:999px;background:rgba(255,79,139,.12);border:1px solid rgba(255,79,139,.4);color:#ffb3cb}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 0 rgba(255,79,139,.7)}
+.on .live i{animation:pulse 1.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(255,79,139,0)}100%{box-shadow:0 0 0 0 rgba(255,79,139,0)}}
+
+/* ---------- player card ---------- */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015)),var(--card);
+  border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.now{display:grid;gap:14px}
+.np{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.cover{width:clamp(96px,28vw,150px);aspect-ratio:1;border-radius:16px;overflow:hidden;position:relative;flex:none;
+  background:linear-gradient(135deg,var(--ora),var(--pink));box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:'Bungee';font-size:34px;color:rgba(255,255,255,.9)}
+.meta{min-width:0}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:6px;
+  background:rgba(31,209,193,.14);color:var(--tur);border:1px solid rgba(31,209,193,.35)}
+.title{font-size:clamp(20px,4.8vw,30px);font-weight:800;line-height:1.1;margin:8px 0 4px;overflow-wrap:anywhere}
+.artist{color:var(--mut);font-weight:600;font-size:15px}
+.status{margin-top:8px;font-size:13px;color:var(--yel);min-height:18px}
+
+/* equalizer */
+.eq{display:flex;align-items:flex-end;gap:4px;height:54px;padding:0 2px}
+.eq span{flex:1;height:100%;border-radius:4px 4px 2px 2px;transform-origin:bottom;transform:scaleY(.12);
+  background:linear-gradient(180deg,var(--yel),var(--ora));transition:transform .4s}
+.eq span:nth-child(3n){background:linear-gradient(180deg,#7ff5ea,var(--tur))}
+.on .eq span{animation:bounce var(--d,.9s) ease-in-out infinite alternate}
+.talking .eq span{background:linear-gradient(180deg,#7ff5ea,var(--tur))}
+@keyframes bounce{0%{transform:scaleY(.12)}35%{transform:scaleY(var(--h,.7))}70%{transform:scaleY(.3)}100%{transform:scaleY(calc(var(--h,.7) * .85))}}
+@media (prefers-reduced-motion:reduce){.on .eq span{animation:none;transform:scaleY(.5)}}
+
+/* host bubble */
+.host{display:none;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--bg2);border:1px dashed var(--line)}
+.talking .host{display:flex}
+.av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-family:'Bungee';font-size:16px;color:#1b1029}
+.av.duro{background:linear-gradient(135deg,var(--yel),var(--ora))}
+.av.pantera{background:linear-gradient(135deg,var(--tur),#7a5cff);color:#fff}
+.host b{display:block;font-size:13px;letter-spacing:.5px}
+.host p{font-size:15px;line-height:1.35;color:#e7defc}
+
+/* progress */
+.prog{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.bar{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--tur),var(--yel),var(--ora));transition:width .4s linear}
+
+/* controls */
+.ctrls{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,18px)}
+.btn{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);transition:transform .12s,background .2s}
+.btn:active{transform:scale(.93)}
+.btn svg{width:22px;height:22px;fill:currentColor}
+.btn.big{width:72px;height:72px;background:linear-gradient(135deg,var(--yel),var(--ora));color:#1b1029;border:0;box-shadow:0 10px 26px rgba(255,122,26,.45)}
+.btn.big svg{width:30px;height:30px}
+.btn.act{color:var(--tur);border-color:var(--tur);background:rgba(31,209,193,.12)}
+.vol{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut)}
+.vol input{flex:1}
+input[type=range]{accent-color:var(--ora);height:28px}
+
+.embed{border-radius:14px;overflow:hidden;min-height:152px;background:var(--bg2);display:grid}
+.embed iframe{border:0;width:100%}
+.note{font-size:12px;color:var(--mut);line-height:1.45}
+.err{color:#ffb3cb}
+
+/* settings */
+details.cfg{margin-top:2px}
+details.cfg summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px;padding:6px 0}
+details.cfg summary::before{content:'⚙';color:var(--yel)}
+.grid2{display:grid;gap:12px;margin-top:10px}
+@media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
+.field{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+select,input[type=text],input[type=url],input[type=search]{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--txt)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);font-size:13px;font-weight:600}
+.chip:hover{border-color:var(--ora)}
+label.sw{display:flex;align-items:center;gap:8px;font-size:14px}
+
+/* side list */
+.side{display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.side h2{font-family:'Bungee';font-weight:400;font-size:18px;color:var(--yel)}
+.list{list-style:none;overflow:auto;display:grid;gap:6px;padding-right:2px;max-height:60vh}
+@media(min-width:900px){.list{max-height:none;flex:1}}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:var(--bg2);border:1px solid transparent;cursor:pointer}
+.item:hover{border-color:var(--line)}
+.item.cur{border-color:var(--ora);background:rgba(255,122,26,.1)}
+.item .n{font-size:12px;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}
+.item.cur .n{color:var(--ora)}
+.item .t{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .a{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .g{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--tur)}
+.item .x{width:30px;height:30px;border-radius:8px;color:var(--mut)}
+.item .x:hover{color:var(--pink);background:rgba(255,79,139,.12)}
+.add{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.add .row input{flex:1;min-width:0}
+.go{padding:10px 14px;border-radius:12px;background:var(--tur);color:#062925;font-weight:800}
+.msg{font-size:12px;min-height:16px}
+
+footer{text-align:center;color:var(--mut);font-size:12px;line-height:1.6;padding:8px 0 4px}
+footer strong{color:var(--txt)}
+.toast{position:fixed;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%) translateY(30px);opacity:0;
+  background:#2b2148;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:14px;transition:.25s;pointer-events:none;z-index:9;max-width:92vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#installBtn{display:none}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header>
+    <img class="logo" src="icon-192.png" alt="">
+    <div class="brand">
+      <h1>Cocote FM</h1>
+      <small>fan app no oficial · reggaetón · dembow · bachata · merengue</small>
+    </div>
+    <div class="live" aria-live="polite"><i></i><span id="liveTxt">AL AIRE</span></div>
+  </header>
+
+  <main class="card now" id="player">
+    <div class="np">
+      <div class="cover" id="cover"><div class="ph" id="coverPh">CF</div></div>
+      <div class="meta">
+        <span class="tag" id="genre">radio</span>
+        <div class="title" id="title">Dale play pa' empezar</div>
+        <div class="artist" id="artist">El Duro y La Pantera te esperan</div>
+        <div class="status" id="status"></div>
+      </div>
+    </div>
+
+    <div class="eq" id="eq" aria-hidden="true"></div>
+
+    <div class="host" id="host" aria-live="polite">
+      <div class="av duro" id="hostAv">ED</div>
+      <div><b id="hostName">El Duro</b><p id="hostTxt"></p></div>
+    </div>
+
+    <div class="prog"><span id="tPos">0:00</span><div class="bar"><i id="barFill"></i></div><span id="tDur">0:00</span></div>
+
+    <div class="ctrls">
+      <button class="btn" id="shuffleBtn" aria-label="Aleatorio" aria-pressed="false" title="Aleatorio">
+        <svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-3 3.6-1.3-1.5L13.5 6H17V3zM3 6h4.5l9 10.5H17V13l4 4-4 4v-3h-1.5l-9-10.5H3V6zm0 10.5h3l2.2-2.6 1.3 1.6L7 18H3v-1.5z"/></svg>
+      </button>
+      <button class="btn" id="prevBtn" aria-label="Anterior" title="Anterior">
+        <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+      </button>
+      <button class="btn big" id="playBtn" aria-label="Reproducir" title="Play / pausa">
+        <svg viewBox="0 0 24 24" id="playIco"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="btn" id="nextBtn" aria-label="Siguiente" title="Siguiente">
+        <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+      </button>
+      <button class="btn" id="hostsBtn" aria-label="Locutores activados" aria-pressed="true" title="Locutores on/off">
+        <svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>
+      </button>
+    </div>
+
+    <div class="vol">
+      <span>🎙️ Locutores</span>
+      <input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volumen de los locutores">
+      <span id="volPct">100%</span>
+    </div>
+
+    <div class="embed" id="embedWrap"><div id="embed"></div></div>
+    <p class="note" id="spotNote">La música suena con el reproductor oficial de Spotify. Inicia sesión en Spotify en este navegador para escuchar canciones completas (sin sesión solo suenan avances de 30 s). El volumen de la música se controla con el de tu dispositivo.</p>
+
+    <details class="cfg">
+      <summary>Ajustes de locutores</summary>
+      <div class="grid2">
+        <label class="field">Voz de El Duro
+          <select id="vDuro"></select>
+        </label>
+        <label class="field">Voz de La Pantera
+          <select id="vPantera"></select>
+        </label>
+        <div class="row">
+          <button class="chip" id="testDuro">▶ Probar El Duro</button>
+          <button class="chip" id="testPantera">▶ Probar La Pantera</button>
+        </div>
+        <label class="field">Hablan cada…
+          <select id="every">
+            <option value="1">1 canción</option>
+            <option value="2">2 canciones</option>
+            <option value="3">3 canciones</option>
+          </select>
+        </label>
+      </div>
+      <p class="note" style="margin-top:10px" id="voiceNote"></p>
+      <div class="row" style="margin-top:10px"><button class="chip" id="installBtn">📲 Instalar app</button></div>
+    </details>
+  </main>
+
+  <aside class="card side" aria-label="Lista de canciones">
+    <div class="row" style="justify-content:space-between">
+      <h2>La Lista</h2><span class="note" id="count"></span>
+    </div>
+    <input type="search" id="search" placeholder="Buscar canción, artista o género…" aria-label="Buscar">
+    <ul class="list" id="list"></ul>
+    <form class="add" id="addForm" autocomplete="off">
+      <label class="field">Añadir canción (pega un enlace de Spotify)
+        <input type="url" id="addUrl" placeholder="https://open.spotify.com/track/…" required>
+      </label>
+      <div class="row">
+        <input type="text" id="addArtist" placeholder="Artista (opcional)">
+        <select id="addGenre" style="width:auto">
+          <option>reggaetón</option><option>dembow</option><option>bachata</option><option>merengue</option><option>otro</option>
+        </select>
+      </div>
+      <div class="row"><button class="go" type="submit">＋ Añadir</button><span class="msg" id="addMsg"></span></div>
+    </form>
+  </aside>
+
+  <footer>
+    <strong>Cocote FM (fan app no oficial)</strong><br>
+    Proyecto de fans. No afiliado a Rockstar Games ni a Take-Two.<br>
+    Música reproducida mediante el reproductor oficial de Spotify. Locutores y textos ficticios; voces generadas por tu navegador.
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   CANCIONES INICIALES (enlaces oficiales de Spotify)
+   Para añadir más desde el código: { t:'Título', a:'Artista', g:'reggaetón', id:'ID_DE_SPOTIFY' }
+   El ID es lo que va después de /track/ en el enlace.
+   ========================================================= */
+const BASE_SONGS = [
+  { t:'Girl', a:'Myke Towers', g:'reggaetón', id:'43NqTeL8pgBxKHPMiJKUP5' },
+  { t:'EoO', a:'Bad Bunny', g:'reggaetón', id:'6J5kc12BW5HuP3d7C3vvx8' },
+  { t:'Si Es Trucho Es Trucho (Remix)', a:'Axel Rulay, Farruko, El Alfa', g:'dembow', id:'79TmKWcU3YfyqkmE34pCRr' },
+  { t:'Canalla', a:'Romeo Santos, El Chaval de la Bachata', g:'bachata', id:'4XEXrp37kZXpQTB2r5vWbS' },
+  { t:'Gasolina', a:'Daddy Yankee', g:'reggaetón', id:'6jEZLz3YpnEBRpVkv35AmP' },
+  { t:'La Mamá de la Mamá', a:'El Alfa, El Cherry Scom, CJ', g:'dembow', id:'4zTSSrtsaVVjT3RZKQ1Gqn' },
+  { t:'Propuesta Indecente', a:'Romeo Santos', g:'bachata', id:'5PycBIeabfvX3n9ILG7Vrv' },
+  { t:'Suavemente', a:'Elvis Crespo', g:'merengue', id:'1YwPNemawMgGe6sF4U0FTE' },
+  { t:'Tití Me Preguntó', a:'Bad Bunny', g:'reggaetón', id:'1IHWl5LamUGEuP4ozKQSXZ' },
+  { t:'Obsesión', a:'Aventura, Judy Santos', g:'bachata', id:'65H6t1WQBim6q93yM8fEwn' },
+  { t:'La Bilirrubina', a:'Juan Luis Guerra 4.40', g:'merengue', id:'6M8horg7h52MPTxY0I3dQJ' },
+  { t:'Danza Kuduro', a:'Don Omar, Lucenzo', g:'reggaetón', id:'2a1o6ZejUi8U3wzzOtCOYw' },
+  { t:'Le Dimo To', a:'Rochy RD, Los Crazy RD', g:'dembow', id:'5V6CUdj5vk4qCYplODr8lz' },
+  { t:'Darte un Beso', a:'Prince Royce', g:'bachata', id:'6cJLfIqwh0tCKRjYM3WpZ5' },
+  { t:'DtMF', a:'Bad Bunny', g:'reggaetón', id:'3sK8wGT43QFpWrvNQsrQya' },
+  { t:'Morena Ven', a:'Los Hermanos Rosario', g:'merengue', id:'19LNUkJNfLznlidzLtD7YA' },
+  { t:'Si Antes Te Hubiera Conocido', a:'KAROL G', g:'reggaetón', id:'6WatFBLVB0x077xWeoVc2k' },
+  { t:'Todo De Ti', a:'Rauw Alejandro', g:'reggaetón', id:'4fSIb4hdOQ151TILNsSEaF' },
+  { t:'BAILE INoLVIDABLE', a:'Bad Bunny', g:'reggaetón', id:'2lTm559tuIvatlT1u0JYG2' },
+  { t:'LUNA', a:'Feid, ATL Jacob', g:'reggaetón', id:'7bywjHOc0wSjGGbj04XbVi' }
+];
+
+/* =========================================================
+   GUIONES DE LOS LOCUTORES (originales)
+   h: 'duro' | 'pantera'   ·  {t} = título siguiente · {a} = artista siguiente
+   need: género requerido para que salga (opcional)
+   ========================================================= */
+const D='duro', P='pantera';
+const LINES = [
+  // --- El Duro ---
+  [[D,"¡Qué lo que, mi gente de Puerto Tamarindo! Aquí El Duro en Cocote FM, la que no se apaga. Ahora viene {t}, de {a}. ¡Súbele que esto está a fuego!"]],
+  [[D,"¡Wepa! Si estás en la guagua, en la cocina o fingiendo que estudias, esto es pa' ti: {a}, con {t}."]],
+  [[D,"Mi tía me preguntó por qué siempre llego tarde. Le dije: tía, el dembow no tiene reloj, tiene bajo. ¡Ja, ja! Dale con {t}."]],
+  [[D,"Noticia de última hora: en Puerto Tamarindo un gallo se negó a cantar antes de las diez. Dice que él también tiene derecho al after party. Seguimos."]],
+  [[D,"¿Se te dañó el celular de tanto poner perreo? Ven a Celulares El Coco, frente al malecón. Te lo arreglan rapidito y con cariño. ¡Diles que te mandó El Duro!"]],
+  [[D,"Dedicatoria pa' Yesenia, de Villa Mango, de parte de Kelvin: dice que ya devolvió el táper de la abuela. Ahí te va {t}."]],
+  [[D,"Pana, si no estás bailando ahora mismo es porque te faltan pilas. Ponte las pilas con {a}. ¡Dímelo!"]],
+  [[D,"El alcalde de Puerto Tamarindo anunció que los semáforos ahora cambian al ritmo del merengue. Rojo, amarillo, ¡y media vuelta!"]],
+  [[D,"¿Sabes cuál es el colmo de un DJ? Que la novia le diga que no hay química, y él le conteste: pero hay mezcla, mami. ¡Ja, ja, ja!"]],
+  [[D,"Frituras Doña Chela: la yaroa más grande de la isla, tan grande que necesita su propio carril. Abierto hasta que se acabe el aceite."]],
+  [[D,"Estás escuchando Cocote FM, la emisora que suena aunque se vaya la luz. Bueno, si tienes batería. ¡Dale!"]],
+  [[D,"Lo que viene ahora es pesado, pesado, pesado. {a}, con {t}, ¡pa' que muevas esa cintura!"]],
+  [[D,"Reportan tapón en la avenida Coco Loco: se volcó un camión de mangos y todo el mundo se paró a hacer batida. Paciencia, mi gente."]],
+  [[D,"Un saludo pa' los panas del taller Los Tres Tornillos, que trabajan con la radio a todo volumen. ¡Esto es pa' ustedes!"]],
+  [[D,"Ayer fui al gimnasio. Bueno, pasé por el frente. Escuché una bachata y me fui a bailar. Eso cuenta como cardio, ¿o no?"]],
+  [[D,"Mi gente, tómense un agüita, que esto se va a poner caliente. Ahí viene {t}."]],
+  [[D,"El clima en Puerto Tamarindo: calor, calor y más calor. Probabilidad de perreo: cien por ciento."]],
+  [[D,"Si te gusta esta emisora, compártela con tu pana. Y si no te gusta, compártela igual, pa' que sufra contigo. ¡Ja, ja!"]],
+  [[D,"¡Atención, Puerto Tamarindo! Se perdió un perrito llamado Dembow. Si lo ven, no lo llamen: pónganle música, que él solito viene."]],
+  [[D,"Merengue en Cocote FM, mi gente. Agarren pareja, agarren la escoba, agarren lo que sea, ¡pero bailen! {t}."], 'merengue'],
+  [[D,"Esto es dembow de verdad, del que hace temblar las ventanas del vecino. Perdón, vecino. {a}, ¡dale!"], 'dembow'],
+  // --- La Pantera ---
+  [[P,"Hola, corazones. Les habla La Pantera. El Duro fue a buscar café hace dos horas. Mientras tanto, yo los cuido. Aquí está {t}."]],
+  [[P,"{a}, con {t}. No me pidan que la explique, mi amor. Solo bailen."]],
+  [[P,"Te veo ahí, mirando el teléfono a ver si te escribió. No te escribió. Pero {a} sí tiene algo que decirte."]],
+  [[P,"Noticias de Puerto Tamarindo: el torneo de dominó terminó en empate porque nadie quiso admitir que estaba trancado. Típico."]],
+  [[P,"Dedicatoria de una oyente anónima para su ex: dice que ya no está triste, que está ocupada. Y yo le creo. Suena {t}."]],
+  [[P,"Salón Uñas de Fuego: porque si vas a señalar a tu ex, que sea con estilo. Pregunta por el combo Pantera."]],
+  [[P,"El Duro me dijo que él baila mejor que yo. Qué lindo es cuando la gente sueña despierta."]],
+  [[P,"Esto es Cocote FM. Aquí no se pide permiso pa' bailar. Se baila, y después se pide perdón."]],
+  [[P,"Una bachata pa' los que dicen que ya superaron a alguien. Sí, claro, cariño. Escuchen bien: {t}."], 'bachata'],
+  [[P,"En Puerto Tamarindo inauguraron un parque con un letrero que dice: prohibido llorar por amor. Nadie lo respeta."]],
+  [[P,"Les tengo una regla: si la canción te gusta, súbele. Si no te gusta, súbele igual. A lo mejor te convence."]],
+  [[P,"Mira, yo no soy celosa. Pero si este tema no es pa' mí, ¿pa' quién es? Dale, {t}."]],
+  [[P,"Gomas El Rápido: te cambiamos la goma más rápido de lo que tu ex cambió de opinión."]],
+  [[P,"Me escribió un oyente preguntando si estoy soltera. Corazón, estoy ocupada. Ocupada poniéndote buena música."]],
+  [[P,"El clima de esta noche: húmedo, pegajoso y perfecto pa' no dormir. Ustedes saben de qué hablo."]],
+  [[P,"{a}. Solo digo eso. {a}. Ya ustedes saben lo que viene."]],
+  [[P,"Pa' Marlon, de Barrio Piña, de parte de su novia: la próxima vez que se le olvide el aniversario, le pone esta canción en bucle. Suerte, Marlon."]],
+  // --- Diálogos ---
+  [[D,"Pantera, ¿tú crees en el amor a primera vista?"],[P,"Yo creo en el amor al primer coro, Duro. Dale play."]],
+  [[D,"¡Mi gente, esta noche está encendida!"],[P,"Encendida está tu camisa, Duro, de lo fea que es."],[D,"¡Ay, me mató! Pongan {t}."]],
+  [[P,"Duro, ¿por qué tienes arena en los zapatos?"],[D,"Porque vengo de la playa, de bailar bachata con la marea."],[P,"Qué romántico. Y qué sucio."]],
+  [[D,"Noticia: la academia de baile de Puerto Tamarindo regala clases gratis."],[P,"Ve tú primero, Duro. Por el bien de todos."]],
+  [[D,"¿Qué lo que, Pantera? ¿Qué viene ahora?"],[P,"Lo mejor, como siempre. {a}, con {t}."]],
+  [[P,"Si te sientes solo esta noche…"],[D,"¡Llama a tu mamá!"],[P,"Iba a decir que subas el volumen, Duro. Pero bueno."]],
+  [[D,"Cuña rápida: Colmado La Esquina Feliz. Tiene hielo, tiene pan y tiene fiao."],[P,"Fiao no tiene. Me lo dijo el dueño. Paga, Duro."]],
+  [[D,"¿Tú sabes bailar merengue, Pantera?"],[P,"Yo sé bailar lo que sea. Tú lo que sabes es pisar a la gente."]],
+  [[P,"Último reporte del tráfico."],[D,"¡Todo trancado!"],[P,"Perfecto. Más tiempo pa' escuchar Cocote FM."]],
+  [[D,"Dedicatoria pa' todos los que trabajan de noche."],[P,"Y pa' los que dicen que trabajan, pero están viendo memes. Los vemos."]],
+  [[D,"Mi gente, esta es su emisora: Cocote FM."],[P,"Hecha por fans, corazones. Con mucho sabor y cero permiso pa' aburrirse."]]
+];
+const OPENERS = [ // para el primer play
+  [[D,"¡Arrancó Cocote FM! El Duro y La Pantera en cabina. Abróchense, que primero va {t}."]],
+  [[P,"Buenas, corazones. Bienvenidos a Cocote FM. Pónganse cómodos… o no. Empezamos con {a}."],[D,"¡Fuego!"]]
+];
+
+/* ========================================================= */
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('cocote:'+k); return v===null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('cocote:'+k, JSON.stringify(v)); }catch(e){} }
+};
+const fmt = (ms) => { const s = Math.max(0, Math.floor((ms||0)/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+let toastT;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ---------- estado ---------- */
+const S = {
+  songs: [...BASE_SONGS, ...store.get('custom', [])],
+  order: [], pos: 0,
+  shuffle: store.get('shuffle', false),
+  hostsOn: store.get('hostsOn', true),
+  every: store.get('every', 1),
+  sinceTalk: 0,
+  phase: 'idle',          // idle | host | song | paused-host
+  playing: false,
+  ctrl: null, apiReady: false,
+  loadId: 0, started: false, endFired: false, lastPos: 0, dur: 0,
+  talkToken: 0, recent: [], voices: [],
+  vol: store.get('vol', 1)
+};
+S.every = Number(S.every)||1;
+
+function buildOrder(keepCurrent=true){
+  const cur = S.order.length ? S.order[S.pos] : 0;
+  const idx = S.songs.map((_,i)=>i);
+  if (S.shuffle){
+    for (let i=idx.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+    if (keepCurrent){ const k=idx.indexOf(cur); if(k>0){ idx.splice(k,1); idx.unshift(cur);} }
+    S.order = idx; S.pos = 0;
+  } else {
+    S.order = idx; S.pos = keepCurrent ? Math.max(0, idx.indexOf(cur)) : 0;
+  }
+}
+const curSong = () => S.songs[S.order[S.pos]];
+const peekSong = (step=1) => S.songs[S.order[(S.pos+step+S.order.length)%S.order.length]];
+
+/* ---------- ecualizador ---------- */
+(function(){
+  const eq=$('#eq'); const n = 24;
+  for(let i=0;i<n;i++){ const s=document.createElement('span');
+    s.style.setProperty('--d',(0.45+Math.random()*0.7).toFixed(2)+'s');
+    s.style.setProperty('--h',(0.45+Math.random()*0.55).toFixed(2));
+    s.style.animationDelay = (-Math.random()).toFixed(2)+'s';
+    eq.appendChild(s); }
+})();
+
+/* ---------- UI ---------- */
+const covers = store.get('covers', {});
+function setCover(song){
+  const box=$('#cover'); box.querySelectorAll('img').forEach(i=>i.remove());
+  $('#coverPh').textContent = (song.t||'?').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ0-9 ]/g,'').split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase() || 'CF';
+  const apply = (url)=>{ if(!url || curSong()!==song) return; const img=new Image(); img.alt='Portada de '+song.t; img.onload=()=>{ if(curSong()===song) box.appendChild(img); }; img.src=url; };
+  if (covers[song.id]) return apply(covers[song.id]);
+  fetchOembed(song.id).then(d=>{ if(d && d.thumbnail_url){ covers[song.id]=d.thumbnail_url; store.set('covers',covers); apply(d.thumbnail_url);} });
+}
+function fetchOembed(id){
+  return fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/track/'+id))
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+}
+function renderNow(){
+  const s=curSong(); if(!s) return;
+  $('#title').textContent=s.t; $('#artist').textContent=s.a||'Artista desconocido';
+  $('#genre').textContent=s.g||'radio'; setCover(s);
+  document.title = (S.phase==='idle'?'':'♪ '+s.t+' · ')+'Cocote FM';
+  renderList();
+}
+function setPlayingUI(){
+  const on = S.playing || S.phase==='host';
+  $('#app').classList.toggle('on', on);
+  $('#app').classList.toggle('talking', S.phase==='host');
+  $('#playIco').innerHTML = on ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+  $('#playBtn').setAttribute('aria-label', on?'Pausar':'Reproducir');
+  $('#liveTxt').textContent = S.phase==='host' ? 'EN CABINA' : (S.playing ? 'AL AIRE' : 'EN PAUSA');
+}
+function setStatus(t){ $('#status').textContent=t||''; }
+function renderList(){
+  const q=$('#search').value.trim().toLowerCase();
+  const ul=$('#list'); ul.innerHTML='';
+  const curIdx=S.order[S.pos];
+  S.songs.forEach((s,i)=>{
+    if(q && !(`${s.t} ${s.a} ${s.g}`.toLowerCase().includes(q))) return;
+    const li=document.createElement('li'); li.className='item'+(i===curIdx?' cur':''); li.tabIndex=0;
+    li.setAttribute('role','button'); li.setAttribute('aria-label','Reproducir '+s.t+' de '+(s.a||''));
+    li.innerHTML=`<span class="n">${i===curIdx && S.phase!=='idle' ? '♪' : i+1}</span>
+      <div style="min-width:0"><div class="t"></div><div class="a"></div><div class="g"></div></div>`;
+    li.querySelector('.t').textContent=s.t; li.querySelector('.a').textContent=s.a||'';
+    li.querySelector('.g').textContent=s.g||'';
+    if (s.custom){ const x=document.createElement('button'); x.className='x'; x.textContent='✕'; x.title='Quitar'; x.setAttribute('aria-label','Quitar '+s.t);
+      x.onclick=(e)=>{ e.stopPropagation(); removeSong(i); }; li.appendChild(x); }
+    else li.appendChild(document.createElement('span'));
+    const go=()=>playIndex(i);
+    li.onclick=go; li.onkeydown=(e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } };
+    ul.appendChild(li);
+  });
+  $('#count').textContent = S.songs.length+' temas';
+}
+
+/* ---------- Spotify iFrame API ---------- */
+window.onSpotifyIframeApiReady = (IFrameAPI) => {
+  const first = curSong();
+  IFrameAPI.createController($('#embed'), { uri:'spotify:track:'+first.id, width:'100%', height:152 }, (ctrl) => {
+    S.ctrl = ctrl; S.apiReady = true;
+    ctrl.addListener('playback_update', onUpdate);
+    ctrl.addListener('ready', () => { if (S.pendingPlay === S.loadId) doPlay(S.loadId); });
+    setStatus('');
+    if (S.waitingApi){ S.waitingApi=false; loadAndPlay(); }
+  });
+};
+setTimeout(()=>{ if(!S.apiReady){ $('#spotNote').classList.add('err'); setStatus('No se pudo cargar Spotify. Revisa tu conexión o bloqueadores.'); } }, 12000);
+
+function loadAndPlay(){
+  const s=curSong(); if(!s) return;
+  S.phase='song'; S.started=false; S.endFired=false; S.lastPos=0; S.dur=0;
+  const id=++S.loadId;
+  renderNow(); updateProg(0,0); setPlayingUI();
+  if(!S.ctrl){ setStatus('Esperando a Spotify…'); S.waitingApi=true; return; }
+  setStatus('Cargando…');
+  S.pendingPlay = id;
+  S.ctrl.loadUri('spotify:track:'+s.id);
+  // si 'ready' no llega, intentamos igual
+  setTimeout(()=>{ if(S.pendingPlay===id) doPlay(id); }, 1500);
+  // aviso si no arranca (p. ej. autoplay bloqueado en el celular)
+  setTimeout(()=>{ if(S.loadId===id && S.phase==='song' && !S.started){ setStatus('Toca ▶ en el reproductor de Spotify si no arranca solo.'); } }, 7000);
+}
+function doPlay(id){
+  if(S.pendingPlay!==id) return;
+  S.pendingPlay = null;
+  try{ S.ctrl.play(); }catch(e){}
+}
+function onUpdate(e){
+  const d = e && e.data || {}; const pos=d.position||0, dur=d.duration||0;
+  if (S.phase!=='song') return;
+  if (dur) S.dur=dur;
+  if (!d.isPaused && (pos>0 || !d.isBuffering)) { if(!S.started){ S.started=true; setStatus(''); } }
+  const wasPlaying=S.playing;
+  S.playing = !d.isPaused && S.started;
+  if (wasPlaying!==S.playing) setPlayingUI();
+  updateProg(pos, dur);
+  if (S.started && !S.endFired && dur>0){
+    const atEnd = pos >= dur-700;
+    const resetEnd = d.isPaused && pos===0 && S.lastPos > dur-4000;
+    if (atEnd || resetEnd){ S.endFired=true; S.playing=false; onSongEnd(); return; }
+  }
+  S.lastPos = pos;
+}
+function updateProg(pos,dur){
+  $('#tPos').textContent=fmt(pos); $('#tDur').textContent=fmt(dur);
+  $('#barFill').style.width = dur ? Math.min(100,pos/dur*100)+'%' : '0%';
+}
+function onSongEnd(){
+  S.pos=(S.pos+1)%S.order.length;
+  S.sinceTalk++;
+  if (S.hostsOn && S.sinceTalk>=S.every){ S.sinceTalk=0; talk(LINES, loadAndPlay); }
+  else loadAndPlay();
+}
+
+/* ---------- Locutores (Web Speech API) ---------- */
+const HOSTS = {
+  duro:    { name:'El Duro',    av:'ED', pitch:0.85, rate:1.12, key:'vDuro' },
+  pantera: { name:'La Pantera', av:'LP', pitch:1.2,  rate:0.98, key:'vPantera' }
+};
+const synth = window.speechSynthesis;
+function spanishVoices(){ return (synth ? synth.getVoices() : []).filter(v=>/^es(-|_|$)/i.test(v.lang)); }
+const MALE=/(jorge|diego|pablo|juan|carlos|enrique|raul|raúl|alvaro|álvaro|jos[eé]|miguel|andr[eé]s|gonzalo|tom[aá]s|male|hombre|masculin)/i;
+const FEMALE=/(paulina|m[oó]nica|helena|sabina|laura|elvira|dalia|marisol|lucia|lucía|paloma|francisca|camila|elena|female|mujer|femenin|google)/i;
+function fillVoices(){
+  const vs=spanishVoices(); S.voices=vs;
+  const note=$('#voiceNote');
+  ['vDuro','vPantera'].forEach(id=>{ const sel=$('#'+id); sel.innerHTML='';
+    if(!vs.length){ sel.innerHTML='<option value="">Voz predeterminada</option>'; return; }
+    vs.forEach(v=>{ const o=document.createElement('option'); o.value=v.voiceURI; o.textContent=`${v.name} (${v.lang})`; sel.appendChild(o); });
+  });
+  if(!synth){ note.textContent='Tu navegador no tiene voces (Web Speech API). Los locutores se mostrarán solo como texto.'; return; }
+  if(!vs.length){ note.textContent='No se encontraron voces en español en este dispositivo; se usará la voz predeterminada.'; return; }
+  const savedD=store.get('vDuro',''), savedP=store.get('vPantera','');
+  const pick=(re,avoid)=> (vs.find(v=>re.test(v.name)&&v.voiceURI!==avoid) || vs.find(v=>v.voiceURI!==avoid) || vs[0]).voiceURI;
+  const has=(u)=>vs.some(v=>v.voiceURI===u);
+  const d = has(savedD)?savedD:pick(MALE);
+  const p = has(savedP)?savedP:pick(FEMALE,d);
+  $('#vDuro').value=d; $('#vPantera').value=p;
+  note.textContent = vs.length+' voz(es) en español disponibles. Si solo hay una, los locutores se diferencian por tono y velocidad.';
+}
+if (synth){ fillVoices(); synth.onvoiceschanged = fillVoices; } else fillVoices();
+['vDuro','vPantera'].forEach(id=>$('#'+id).addEventListener('change',e=>store.set(id,e.target.value)));
+
+let speechUnlocked=false;
+function unlockSpeech(){ // los celulares exigen que la primera voz nazca de un toque
+  if(speechUnlocked || !synth) return; speechUnlocked=true;
+  try{ const u=new SpeechSynthesisUtterance(' '); u.volume=0; synth.speak(u); }catch(e){}
+}
+function fill(txt){
+  const n=peekSong(0);
+  return txt.replace(/\{t\}/g, n ? n.t : 'el próximo tema').replace(/\{a\}/g, n ? (n.a||'este artista').split(',')[0] : 'este artista');
+}
+function pickLine(pool){
+  const next=curSong();
+  let cands = pool.map((l,i)=>i).filter(i=>{ const need = typeof pool[i][pool[i].length-1]==='string' ? pool[i][pool[i].length-1] : null;
+      return !need || (next && next.g===need); });
+  const fresh = cands.filter(i=>!S.recent.includes(pool[i]));
+  if (fresh.length) cands=fresh;
+  const i = cands[Math.floor(Math.random()*cands.length)];
+  const line = pool[i];
+  S.recent.push(line); if (S.recent.length>12) S.recent.shift();
+  return line.filter(x=>Array.isArray(x));
+}
+function talk(pool, done){
+  const token=++S.talkToken;
+  S.phase='host'; S.playing=false; setPlayingUI(); setStatus(''); updateProg(0,0);
+  renderNow();
+  try{ S.ctrl && S.ctrl.pause(); }catch(e){}
+  const parts = pickLine(pool);
+  let k=0;
+  const nextPart = () => {
+    if (token!==S.talkToken) return;
+    if (k>=parts.length){ $('#hostTxt').textContent=''; done(); return; }
+    const [who, raw] = parts[k++]; const txt=fill(raw); const h=HOSTS[who];
+    $('#hostAv').className='av '+who; $('#hostAv').textContent=h.av; $('#hostName').textContent=h.name; $('#hostTxt').textContent=txt;
+    say(txt, who, token, nextPart);
+  };
+  nextPart();
+}
+function say(txt, who, token, cb){
+  const h=HOSTS[who]; let finished=false;
+  const finish=()=>{ if(finished) return; finished=true; clearTimeout(guard); if(token===S.talkToken) setTimeout(cb, 250); };
+  const words=txt.split(/\s+/).length;
+  const est = Math.max(2500, words*430/h.rate + 1800);
+  if (!synth || S.vol===0){ var guard=setTimeout(finish, Math.min(est, 6000)); return; }
+  const u=new SpeechSynthesisUtterance(txt);
+  const v=S.voices.find(v=>v.voiceURI===$('#'+h.key).value);
+  if (v){ u.voice=v; u.lang=v.lang; } else u.lang='es-ES';
+  u.pitch=h.pitch; u.rate=h.rate; u.volume=S.vol;
+  u.onend=finish; u.onerror=finish;
+  var guard=setTimeout(finish, est+4000); // por si el navegador nunca avisa el final
+  try{ synth.cancel(); synth.speak(u); }catch(e){ finish(); }
+}
+function cancelTalk(){ S.talkToken++; try{ synth && synth.cancel(); }catch(e){} $('#hostTxt').textContent=''; }
+
+/* ---------- controles ---------- */
+function togglePlay(){
+  unlockSpeech();
+  if (S.phase==='idle'){
+    if (S.hostsOn) talk(OPENERS, loadAndPlay); else loadAndPlay();
+  } else if (S.phase==='host'){
+    cancelTalk(); S.phase='paused-host'; S.playing=false; setPlayingUI(); setStatus('En pausa');
+  } else if (S.phase==='paused-host'){
+    loadAndPlay();
+  } else if (S.phase==='song'){
+    if (!S.ctrl) return;
+    if (!S.started){ S.pendingPlay=S.loadId; doPlay(S.loadId); return; }
+    S.ctrl.togglePlay();
+  }
+}
+function next(){ unlockSpeech(); cancelTalk(); S.pos=(S.pos+1)%S.order.length; loadAndPlay(); }
+function prev(){
+  unlockSpeech(); cancelTalk();
+  if (S.phase==='song' && S.lastPos>4000 && S.ctrl){ S.ctrl.seek(0); return; }
+  S.pos=(S.pos-1+S.order.length)%S.order.length; loadAndPlay();
+}
+function playIndex(i){ unlockSpeech(); cancelTalk(); S.pos=S.order.indexOf(i); if(S.pos<0){ buildOrder(); S.pos=S.order.indexOf(i);} loadAndPlay(); }
+function setShuffle(on){
+  S.shuffle=on; store.set('shuffle',on); buildOrder(true);
+  $('#shuffleBtn').classList.toggle('act',on); $('#shuffleBtn').setAttribute('aria-pressed',on);
+}
+function setHosts(on){
+  S.hostsOn=on; store.set('hostsOn',on);
+  $('#hostsBtn').classList.toggle('act',on); $('#hostsBtn').setAttribute('aria-pressed',on);
+  $('#hostsBtn').setAttribute('aria-label', on?'Locutores activados':'Locutores desactivados');
+  if(!on && S.phase==='host'){ cancelTalk(); loadAndPlay(); }
+}
+$('#playBtn').onclick=togglePlay; $('#nextBtn').onclick=next; $('#prevBtn').onclick=prev;
+$('#shuffleBtn').onclick=()=>{ setShuffle(!S.shuffle); toast(S.shuffle?'Aleatorio activado 🔀':'Orden de la lista'); };
+$('#hostsBtn').onclick=()=>{ setHosts(!S.hostsOn); toast(S.hostsOn?'El Duro y La Pantera en cabina 🎙️':'Solo música, sin locutores'); };
+$('#vol').value=S.vol; $('#volPct').textContent=Math.round(S.vol*100)+'%';
+$('#vol').oninput=(e)=>{ S.vol=Number(e.target.value); $('#volPct').textContent=Math.round(S.vol*100)+'%'; store.set('vol',S.vol); };
+$('#every').value=String(S.every); $('#every').onchange=(e)=>{ S.every=Number(e.target.value); store.set('every',S.every); };
+$('#search').oninput=renderList;
+$('#testDuro').onclick=()=>{ unlockSpeech(); const t=++S.talkToken; say('¡Qué lo que! Aquí El Duro, probando, probando. ¡Cocote FM!','duro',t,()=>{}); };
+$('#testPantera').onclick=()=>{ unlockSpeech(); const t=++S.talkToken; say('Hola, corazones. Soy La Pantera. ¿Me escuchas bien?','pantera',t,()=>{}); };
+document.addEventListener('keydown',(e)=>{
+  if (e.target.matches('input,select,textarea')) return;
+  if (e.code==='Space'){ e.preventDefault(); togglePlay(); }
+  else if (e.key==='ArrowRight' && e.shiftKey) next();
+  else if (e.key==='ArrowLeft' && e.shiftKey) prev();
+});
+
+/* ---------- añadir canciones ---------- */
+function parseSpotify(str){
+  const m = String(str).trim().match(/(?:open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(?:embed\/)?track\/|spotify:track:)([A-Za-z0-9]{22})/);
+  return m ? m[1] : null;
+}
+$('#addForm').onsubmit=async (e)=>{
+  e.preventDefault();
+  const msg=$('#addMsg'); const id=parseSpotify($('#addUrl').value);
+  if(!id){ msg.textContent='Ese no parece un enlace de canción de Spotify.'; msg.className='msg err'; return; }
+  if(S.songs.some(s=>s.id===id)){ msg.textContent='Esa canción ya está en la lista.'; msg.className='msg err'; return; }
+  msg.textContent='Buscando datos…'; msg.className='msg';
+  const d = await fetchOembed(id);
+  const song = { t: (d && d.title) || 'Canción de Spotify', a: $('#addArtist').value.trim() || '', g: $('#addGenre').value, id, custom:true };
+  if (d && d.thumbnail_url){ covers[id]=d.thumbnail_url; store.set('covers',covers); }
+  S.songs.push(song); saveCustom();
+  S.order.push(S.songs.length-1);
+  renderList(); $('#addForm').reset(); msg.textContent='¡Añadida: '+song.t+'!'; msg.className='msg';
+  toast('Añadida a la lista 🎶');
+};
+function saveCustom(){ store.set('custom', S.songs.filter(s=>s.custom).map(({t,a,g,id})=>({t,a,g,id,custom:true}))); }
+function removeSong(i){
+  const wasCur = S.order[S.pos]===i;
+  const curId = curSong() && curSong().id;
+  S.songs.splice(i,1); saveCustom();
+  S.order = S.order.filter(x=>x!==i).map(x=>x>i?x-1:x);
+  if (!wasCur){ const k=S.order.findIndex(x=>S.songs[x].id===curId); S.pos=Math.max(0,k); }
+  else { S.pos = S.pos % S.order.length; if(S.phase!=='idle'){ cancelTalk(); loadAndPlay(); } }
+  renderList(); toast('Canción quitada');
+}
+
+/* ---------- PWA ---------- */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',(e)=>{ e.preventDefault(); deferredPrompt=e; $('#installBtn').style.display='inline-block'; });
+$('#installBtn').onclick=async()=>{ if(!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; $('#installBtn').style.display='none'; };
+
+/* ---------- inicio ---------- */
+buildOrder(false); setShuffle(S.shuffle); setHosts(S.hostsOn);
+renderNow(); setPlayingUI(); setStatus('Cargando Spotify…');
+$('#title').textContent='Dale play pa\' empezar'; $('#artist').textContent='Primero suena: '+curSong().t+' · '+curSong().a;
+window.__cocote = S; // para pruebas
+</script>
+<script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+</body>
