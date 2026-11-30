@@ -68,7 +68,7 @@ header{display:flex;align-items:center;gap:12px}
 .np{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
 .cover{width:clamp(96px,28vw,150px);aspect-ratio:1;border-radius:16px;overflow:hidden;position:relative;flex:none;
   background:linear-gradient(135deg,var(--ora),var(--pink));box-shadow:0 12px 30px rgba(0,0,0,.45)}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
 .cover .ph{position:absolute;inset:0;display:grid;place-items:center;font-family:'Bungee';font-size:34px;color:rgba(255,255,255,.9)}
 .meta{min-width:0}
 .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:6px;
@@ -479,7 +479,8 @@ window.onSpotifyIframeApiReady = (IFrameAPI) => {
     if (S.waitingApi){ S.waitingApi=false; loadAndPlay(); }
   });
 };
-setTimeout(()=>{ if(!S.apiReady){ $('#spotNote').classList.add('err'); setStatus('No se pudo cargar Spotify. Revisa tu conexión o bloqueadores.'); } }, 12000);
+setTimeout(()=>{ if(!S.apiReady){ const s=document.createElement('script'); s.src='https://open.spotify.com/embed/iframe-api/v1?r='+Date.now(); document.body.appendChild(s); } }, 6000);
+setTimeout(()=>{ if(!S.apiReady){ $('#spotNote').classList.add('err'); setStatus('No se pudo cargar Spotify. Recarga la página o revisa bloqueadores.'); } }, 16000);
 
 function loadAndPlay(){
   const s=curSong(); if(!s) return;
